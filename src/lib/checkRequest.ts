@@ -1,6 +1,9 @@
 import { canBook, type Booking, type BookingResult } from '@/lib/canBook';
 import { formatMinutes, parseHHMM } from '@/lib/time';
 
+/** Longest allowed booking in minutes (shared AC2). */
+export const MAX_DURATION_MINUTES = 120;
+
 /** Parses the duration field. Only whole minutes are accepted, otherwise null. */
 export function parseDuration(value: string): number | null {
   const text = value.trim();
@@ -68,6 +71,16 @@ export function checkRequest(
       status: 'invalid',
       reason: 'Duration must be greater than 0 minutes.',
       reasonCode: 'INVALID_DURATION',
+    };
+  }
+  if (duration > MAX_DURATION_MINUTES) {
+    // Issue #1: say what was entered, and check the duration before the end-of-day bounds,
+    // so every request over 120 minutes gets the same duration message.
+    const entered = Number.isSafeInteger(duration) ? `${duration} minutes` : 'more than 120 minutes';
+    return {
+      status: 'invalid',
+      reason: `Maximum duration is ${MAX_DURATION_MINUTES} minutes. You entered ${entered}.`,
+      reasonCode: 'TOO_LONG',
     };
   }
   return canBook(start, start + duration, now, blocked, bookings);
