@@ -13,18 +13,26 @@ export function parseDuration(value: string): number | null {
 
 /**
  * End time shown under the duration field ("Ends at HH:MM") and sent to the explanation.
- * Empty when the input is invalid, the duration is over the 120-minute maximum (Issue #5)
- * or the slot would end after 24:00.
+ * Empty when the input is invalid or the slot would end after 24:00.
  * A slot may end exactly at 24:00 (the rules allow end = 1440).
  */
 export function endTimeOf(startTime: string, durationText: string): string {
   const start = parseHHMM(startTime);
   const duration = parseDuration(durationText);
   if (start === null || duration === null || duration <= 0) return '';
-  // Issue #5: no end time for a slot that cannot be booked, so the hint says "Max 120 minutes".
-  if (duration > MAX_DURATION_MINUTES) return '';
   const end = start + duration;
   return end <= 1440 ? formatMinutes(end) : '';
+}
+
+/**
+ * Issue #5: end time for the hint under the duration field only.
+ * Empty when the duration is over the 120-minute maximum, so the hint says "Max 120 minutes"
+ * and does not suggest an end time that cannot be booked. The explanation still uses endTimeOf.
+ */
+export function endHintOf(startTime: string, durationText: string): string {
+  const duration = parseDuration(durationText);
+  if (duration !== null && duration > MAX_DURATION_MINUTES) return '';
+  return endTimeOf(startTime, durationText);
 }
 
 /**
