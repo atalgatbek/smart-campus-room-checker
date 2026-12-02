@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, Lock, Unlock, CalendarDays, CheckCircle2, XCircle, Sparkles } from 'lucide-react';
 import type { Booking } from '@/lib/canBook';
 import type { ReasonCode } from '@/lib/canBook';
-import { checkRequest, endTimeOf } from '@/lib/checkRequest';
+import { checkRequest, endHintOf, endTimeOf } from '@/lib/checkRequest';
 import { fallbackExplanation, type ExplanationRequest } from '@/lib/explainValidation';
 import { mockExplain, type MockMode } from '@/lib/mockExplain';
 import { INITIAL_BOOKINGS, NOW } from '@/lib/fixtures';
@@ -36,6 +36,8 @@ function App() {
 
   // End time shown to the user and sent to the explanation (empty when the input is invalid).
   const endTime = endTimeOf(startTime, duration);
+  // Issue #5: the hint shows no end time for a duration over 120 minutes.
+  const endHint = endHintOf(startTime, duration);
 
   const isAvailable = result.status === 'valid' && result.available;
 
@@ -113,7 +115,7 @@ function App() {
                 className="rounded-lg border border-slate-300 px-3 py-2 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
               />
               <span className="text-xs text-slate-500">
-                {endTime ? `Ends at ${endTime}` : 'Max 120 minutes'}
+                {endHint ? `Ends at ${endHint}` : 'Max 120 minutes'}
               </span>
             </label>
           </div>

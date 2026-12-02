@@ -25,6 +25,17 @@ export function endTimeOf(startTime: string, durationText: string): string {
 }
 
 /**
+ * Issue #5: end time for the hint under the duration field only.
+ * Empty when the duration is over the 120-minute maximum, so the hint says "Max 120 minutes"
+ * and does not suggest an end time that cannot be booked. The explanation still uses endTimeOf.
+ */
+export function endHintOf(startTime: string, durationText: string): string {
+  const duration = parseDuration(durationText);
+  if (duration !== null && duration > MAX_DURATION_MINUTES) return '';
+  return endTimeOf(startTime, durationText);
+}
+
+/**
  * Validation layer: turns the raw form input (start time + duration) into minutes,
  * then hands it to the booking rules in canBook.ts.
  */
